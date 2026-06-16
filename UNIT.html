@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Land Area Auto Converter by Uttam Gupta</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:#fff;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.row{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:600;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    border-color:#007bff;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    background:#dc3545;
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#c82333;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>Land Area Auto Converter by Uttam Gupta</h2>
+
+<div class="row">
+<label>Hectare</label>
+<input type="text" id="hectare" inputmode="decimal" placeholder="Enter Hectare">
+</div>
+
+<div class="row">
+<label>Ayer</label>
+<input type="text" id="ayer" inputmode="decimal" placeholder="Enter Ayer">
+</div>
+
+<div class="row">
+<label>Bigha</label>
+<input type="text" id="bigha" inputmode="decimal" placeholder="Enter Bigha">
+</div>
+
+<div class="row">
+<label>Biswa</label>
+<input type="text" id="biswa" inputmode="decimal" placeholder="Enter Biswa">
+</div>
+
+<div class="row">
+<label>Sq. Gaj</label>
+<input type="text" id="sqgaj" inputmode="decimal" placeholder="Enter Sq. Gaj">
+</div>
+
+<div class="row">
+<label>Sq. Meter</label>
+<input type="text" id="sqm" inputmode="decimal" placeholder="Enter Sq. Meter">
+</div>
+
+<div class="row">
+<label>Sq. Feet</label>
+<input type="text" id="sqft" inputmode="decimal" placeholder="Enter Sq. Feet">
+</div>
+
+<button onclick="clearAll()">Clear All</button>
+
+</div>
+
+<script>
+
+const fields = [
+    "hectare",
+    "ayer",
+    "bigha",
+    "biswa",
+    "sqgaj",
+    "sqm",
+    "sqft"
+];
+
+let updating = false;
+
+fields.forEach(id => {
+
+    const el = document.getElementById(id);
+
+    el.addEventListener("keyup", () => {
+        convert(id);
+    });
+
+    el.addEventListener("blur", () => {
+        convert(id);
+    });
+
+});
+
+function formatNumber(num){
+
+    if(!isFinite(num)) return "";
+
+    return Number(
+        num.toFixed(8)
+    ).toString();
+}
+
+function setValue(id,value,currentField){
+
+    if(id === currentField) return;
+
+    document.getElementById(id).value =
+        formatNumber(value);
+}
+
+function convert(unit){
+
+    if(updating) return;
+
+    const input =
+        document.getElementById(unit).value.trim();
+
+    if(input === ""){
+
+        fields.forEach(id=>{
+            if(id !== unit){
+                document.getElementById(id).value = "";
+            }
+        });
+
+        return;
+    }
+
+    const value = parseFloat(input);
+
+    if(isNaN(value)) return;
+
+    updating = true;
+
+    let hectare = 0;
+
+    switch(unit){
+
+        case "hectare":
+            hectare = value;
+            break;
+
+        case "ayer":
+            hectare = value / 100;
+            break;
+
+        case "bigha":
+            hectare = (value * 25.29) / 100;
+            break;
+
+        case "biswa":
+            hectare = ((value / 20) * 25.29) / 100;
+            break;
+
+        case "sqgaj":
+            hectare = (((value / 151.25) / 20) * 25.29) / 100;
+            break;
+
+        case "sqm":
+            hectare = value / 10000;
+            break;
+
+        case "sqft":
+            hectare = ((((value / 9) / 151.25) / 20) * 25.29) / 100;
+            break;
+    }
+
+    const ayer  = hectare * 100;
+    const bigha = ayer / 25.29;
+    const biswa = bigha * 20;
+    const sqgaj = biswa * 151.25;
+    const sqm   = hectare * 10000;
+    const sqft  = sqgaj * 9;
+
+    setValue("hectare", hectare, unit);
+    setValue("ayer", ayer, unit);
+    setValue("bigha", bigha, unit);
+    setValue("biswa", biswa, unit);
+    setValue("sqgaj", sqgaj, unit);
+    setValue("sqm", sqm, unit);
+    setValue("sqft", sqft, unit);
+
+    updating = false;
+}
+
+function clearAll(){
+
+    fields.forEach(id=>{
+        document.getElementById(id).value = "";
+    });
+
+}
+
+</script>
+
+</body>
+</html>
